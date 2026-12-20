@@ -1,0 +1,31 @@
+OPTIONAL PRIVACY-MINIMAL USAGE COUNTER
+
+By default the counter is OFF. The app does not send analytics or usage data.
+
+What this optional counter measures:
+- App launch sessions (approximately one count per browser tab session).
+- It does NOT measure unique people, unique devices, installs, or active users.
+- It does not store GPS, city, names, account details, cookies, or device IDs.
+- The browser keeps only a sessionStorage flag to avoid counting a page refresh twice.
+- The server stores one aggregate integer in a D1 table.
+
+Important privacy limitation:
+- The hosting provider can technically process network metadata such as IP addresses
+  when requests reach its infrastructure. This app's counter code does not store IPs,
+  but the provider's own infrastructure/logging policy still applies.
+- A public counter can be inflated by automated requests. Treat it as an approximate
+  launch counter, not an audited number of people.
+
+Setup (Cloudflare Workers + D1):
+1. Create a D1 database in your Cloudflare dashboard.
+2. Run these SQL statements:
+   CREATE TABLE IF NOT EXISTS stats (key TEXT PRIMARY KEY, value INTEGER NOT NULL);
+   INSERT OR IGNORE INTO stats (key, value) VALUES ('launches', 0);
+3. Create a Worker and paste usage-counter-worker.js as its code.
+4. Add a D1 binding named DB pointing to that database.
+5. Deploy the Worker and copy its HTTPS URL.
+6. In index.html, replace the empty string in USAGE_COUNTER_URL='' with that URL.
+7. Publish the updated PWA. Until this is done, the counter remains disabled.
+
+The weather app works without this optional service. If the counter is unavailable,
+weather loading and offline mode continue to work normally.
