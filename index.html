@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Моя погода</title>
 <meta name="application-name" content="Моя погода">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#8f2c3c">
 <meta name="description" content="Персональный прогноз погоды: текущее местоположение или выбранный город.">
 <meta name="referrer" content="no-referrer">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png" sizes="192x192">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="claude:search" content="Рождественский виджет погоды Астаны с выбором дня: нажимаешь на сегодня, завтра или любой из ближайших восьми дней и видишь температуру, осадки, ветер, восход и закат. Коралловые плитки как иконки приложений, золотое боке, падающий снег, график тренда и подсказка, что надеть. Пока страница открыта, она раз в десять минут ищет свежие данные и показывает источники. Другие названия: weather widget, новогодняя погода, прогноз на неделю.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -79,8 +79,18 @@ h2{margin:0}
 .tv{font:800 19px/1 var(--f-text);font-variant-numeric:tabular-nums}
 .un{font:700 10px/1 var(--f-text)}
 .tl{font:600 18px/1 var(--f-hand);color:var(--cream);text-shadow:0 1px 6px rgba(30,6,6,.7)}
-/* Today view only: keep long metric labels inside their four-column tiles. */
-.tiles.today .tl{font-size:14px;line-height:1.1;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+/* Today view only: captions have a real column width and can wrap on narrow Android screens. */
+.tiles.today{column-gap:8px;align-items:start}
+#tiles.today .tile{width:100%;min-width:0;justify-items:stretch;gap:6px}
+#tiles.today .tile>.sq{width:100%;min-width:0}
+#tiles.today .tile>.tl{
+  display:block;
+  width:100%;min-width:0;max-width:100%;
+  min-height:2.25em;box-sizing:border-box;padding:0 1px;
+  font-size:12px!important;line-height:1.08!important;
+  text-align:center;white-space:normal!important;
+  overflow-wrap:anywhere;word-break:normal;
+}
 .sunline{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 16px;font:600 19px/1.2 var(--f-hand);color:var(--cream-2);text-shadow:0 1px 6px rgba(30,6,6,.7);text-align:center}
 .sunline b{color:var(--cream);font-weight:700}
 .parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -187,7 +197,7 @@ a{color:var(--cream);text-decoration:underline;text-underline-offset:3px;text-de
     <p class="note" id="note"></p>
   </section>
 
-  <section class="tiles" id="tiles" aria-label="Подробности">
+  <section class="tiles today" id="tiles" aria-label="Подробности">
     <div class="tile"><div class="sq"><svg id="ti0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><div class="val" id="tv0"></div></div><div class="tl" id="tl0"></div></div>
     <div class="tile"><div class="sq"><svg id="ti1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><div class="val" id="tv1"></div></div><div class="tl" id="tl1"></div></div>
     <div class="tile"><div class="sq"><svg id="ti2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><div class="val" id="tv2"></div></div><div class="tl" id="tl2"></div></div>
@@ -780,7 +790,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();def
 $('clearSaved').addEventListener('click',function(){try{localStorage.removeItem('my-weather-location');localStorage.removeItem('my-weather-last-data');}catch(e){}LAT=51.1694;LON=71.4491;CITY='Астана';TZ='Asia/Almaty';data=BASELINE;isLive=false;lastOkAt=0;$('locationHint').textContent='Сохранённые местоположение и прогноз удалены с этого устройства.';renderAll();refresh();});
 $('installBtn').addEventListener('click',async function(){if(!deferredInstall){$('locationHint').textContent='В меню браузера выбери «Установить приложение» или «Добавить на главный экран».';return;}deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').style.display='none';});
 window.addEventListener('appinstalled',function(){$('installBtn').style.display='none';$('locationHint').textContent='Приложение установлено. Его можно открыть с главного экрана.';});
-if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){ $('locationHint').textContent='Оффлайн-режим не подключился. Прогноз онлайн продолжит работать.';});});}
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(function(reg){reg.update().catch(function(){});}).catch(function(){ $('locationHint').textContent='Оффлайн-режим не подключился. Прогноз онлайн продолжит работать.';});});}
 
 buildGarland();
 fx.init();
